@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Ruqaya</title>
+<meta name="claude:search" content="A New Year greeting page for Ruqaya. Tapping opens a night sky with fireworks, a countdown to 2027 and a letter in Arabic.">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Great+Vibes&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#17123a;--deep:#2b1650;--rose:#ff9fb8;--gold:#ffd58a;--ink:#fff4f6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:linear-gradient(var(--sky),var(--deep)) fixed;color:var(--ink);font-family:'Cormorant Garamond',serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:34rem;margin:auto;padding:2rem 1.25rem}
+#gate{min-height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2rem}
+h1{font:400 clamp(2.8rem,13vw,4.6rem)/1.25 'Great Vibes',cursive;color:var(--rose)}
+button{font:500 1.3rem 'Cormorant Garamond',serif;background:var(--rose);color:var(--sky);border:0;border-radius:99px;padding:.8rem 2.2rem;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+#inside{display:none}
+#count{font-size:1.5rem;color:var(--gold);margin:.5rem 0 2rem;font-variant-numeric:tabular-nums}
+article{direction:rtl;font:400 1.35rem/2.3 'Aref Ruqaa',serif;background:rgba(23,18,58,.72);border-top:1px solid var(--rose);border-bottom:1px solid var(--rose);padding:1.5rem .75rem}
+article p+p{margin-top:1rem}
+article strong{display:block;font-size:2.6rem;color:var(--rose)}
+#inside button{margin-top:2rem}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+<section id="gate">
+<h1>Ruqaya,<br>this is for you only</h1>
+<button id="open">Open your gift ♥</button>
+</section>
+<section id="inside">
+<h1>Happy New Year, Ruqaya</h1>
+<div id="count"></div>
+<article lang="ar">
+<strong>رورو</strong>
+<p>كل سنة وإنتي طيبة يا رورو، وعقبال كل سنة وإحنا مع بعض مبسوطين دايماً.</p>
+<p>إنتي إنسانة غالية عليا أوي، وزعلك وفرحك يفرقلي كتير جداً.</p>
+<p>وبجد إنتي إنسانة تحفة جداً في كل حاجة، وأنا بحب أكلمك أويييي.</p>
+<p>وربنا يخليكي ليا.</p>
+<p>ممكن الكلام قليل، بس Happy New Year يا روحي ♥</p>
+</article>
+<button id="more">More fireworks</button>
+</section>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),$=i=>document.getElementById(i);
+let w,h,p=[],open=false;
+function size(){w=c.width=innerWidth;h=c.height=innerHeight}
+size();addEventListener('resize',size);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function boom(){
+ const bx=Math.random()*w,by=Math.random()*h*.55,col=['#ff9fb8','#ffd58a','#b7a4ff','#fff4f6'][Math.random()*4|0];
+ for(let i=0;i<60;i++){const a=i/60*Math.PI*2,t=a,hs=16*Math.sin(t)**3,hc=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+  p.push({x:bx,y:by,vx:hs*.14,vy:hc*.14,l:1,col})}
+}
+(function draw(){
+ x.clearRect(0,0,w,h);
+ p=p.filter(q=>q.l>0);
+ for(const q of p){q.x+=q.vx;q.y+=q.vy;q.vx*=.97;q.vy=q.vy*.97+.012;q.l-=.01;x.globalAlpha=Math.max(q.l,0);x.fillStyle=q.col;x.beginPath();x.arc(q.x,q.y,2.2,0,7);x.fill()}
+ requestAnimationFrame(draw)
+})();
+function tick(){
+ let s=Math.floor((new Date(2027,0,1)-Date.now())/1000);
+ if(s<=0){$('count').textContent='Welcome, 2027 ✨';return}
+ const d=s/86400|0,hh=s%86400/3600|0,m=s%3600/60|0;
+ $('count').textContent=(d?d+'d ':'')+hh+'h '+m+'m '+s%60+'s until 2027';
+}
+tick();setInterval(tick,1000);
+$('open').onclick=()=>{
+ $('gate').style.display='none';$('inside').style.display='block';scrollTo(0,0);
+ boom();boom();
+ if(!calm&&!open){open=true;setInterval(()=>{if(!document.hidden)boom()},1400)}
+};
+$('more').onclick=()=>{boom();boom();boom()};
+</script>
+</body>
+</html>
